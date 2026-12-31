@@ -72,8 +72,8 @@ const MESSAGES: Record<string, Copy> = {
     en: 'You came back from Google without a credential. If the diagnostics say "mismo origen: NO" (same origin: no), Google is not the cause: the browser (Chrome on Android) partitions storage per site and the credential stayed on the authDomain side. Open the app from the authDomain address or update it. If it says "sí", Google stopped the sign-in on its side: usually the OAuth consent screen (Testing mode or pending verification) or a project restriction. Check whether Google showed a message during the hop.',
   },
   'app/auth-timeout': {
-    es: 'El acceso no se resolvió. El navegador puede estar bloqueando el intercambio con franco-control.firebaseapp.com (cookies de terceros). Probá de nuevo, o desde el navegador en vez de la app instalada.',
-    en: 'Sign-in never resolved. The browser may be blocking the exchange with franco-control.firebaseapp.com (third-party cookies). Try again, or from the browser instead of the installed app.',
+    es: 'El acceso no se resolvió. El navegador puede estar bloqueando el intercambio con el servidor de acceso. Probá de nuevo, o desde el navegador en vez de la app instalada.',
+    en: 'Sign-in never resolved. The browser may be blocking the exchange with the sign-in server. Try again, or from the browser instead of the installed app.',
   },
   'app/profile-timeout': {
     es: 'Entraste, pero la base de datos no respondió a tiempo. Seguimos sin tu perfil; revisá tu conexión.',
