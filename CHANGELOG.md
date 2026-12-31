@@ -1,3 +1,10 @@
+## [3.2.3](https://github.com/GabFrank/caninde-chords/compare/v3.2.2...v3.2.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **auth:** usar popup en la PWA de Android; redirección directa solo en iOS ([3384e24](https://github.com/GabFrank/caninde-chords/commit/3384e245e2533799c0503f72528309d858bddeba))
+
 ## [3.2.2](https://github.com/GabFrank/caninde-chords/compare/v3.2.1...v3.2.2) (2026-12-31)
 
 
