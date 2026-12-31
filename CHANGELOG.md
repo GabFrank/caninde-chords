@@ -1,3 +1,10 @@
+## [3.2.2](https://github.com/GabFrank/caninde-chords/compare/v3.2.1...v3.2.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **auth:** iniciar sesión en el mismo origen (authDomain franco-control.web.app) ([072963c](https://github.com/GabFrank/caninde-chords/commit/072963c5789842956e88aaea49e50efb90eb29f7))
+
 ## [3.2.1](https://github.com/GabFrank/caninde-chords/compare/v3.2.0...v3.2.1) (2026-11-07)
 
 
