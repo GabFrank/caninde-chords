@@ -12,7 +12,7 @@ import { SetlistEditor } from './components/SetlistEditor';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Cable, Music, Plus, LogIn, LogOut, Settings, Settings2, List, Search, ChevronRight, ChevronLeft, ChevronDown, Share2, Trash2, Edit2, UserPlus, Sun, Moon, Maximize2, Minimize2, Columns, Users, X, XCircle, Radio, Copy, Check, Maximize, Hash, WifiOff, Upload, RefreshCw, Save, Mail, AlertCircle, Compass } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { getLogoUrl, isStandalonePWA } from './lib/utils';
+import { getLogoUrl, isIOS, isStandalonePWA } from './lib/utils';
 import { useViewport } from './lib/useViewport';
 import { importOpenSongFile } from './lib/openSongParser';
 import { UtilitariosHub } from './components/UtilitariosHub';
@@ -1076,9 +1076,11 @@ export default function App() {
   // se muestra el motivo real.
   const handleLogin = async (viaRedirect = false) => {
     setAuthError(null);
-    // En la PWA instalada el popup no tiene forma de devolver el resultado a la
-    // ventana que lo abrió: se va directo por redirección.
-    if (viaRedirect || isStandalonePWA()) {
+    // En la PWA instalada de iOS el popup no tiene forma de devolver el
+    // resultado a la ventana que lo abrió: se va directo por redirección. En
+    // Android la redirección vuelve en otra pestaña y pierde la credencial, así
+    // que ahí se usa el popup (con la redirección como respaldo si falla).
+    if (viaRedirect || (isStandalonePWA() && isIOS())) {
       try {
         recordAttempt('redirect');
         await signInWithRedirect(auth, googleProvider);

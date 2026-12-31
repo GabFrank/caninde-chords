@@ -20,3 +20,14 @@ export function isStandalonePWA() {
   const iosStandalone = (window.navigator as unknown as { standalone?: boolean }).standalone === true;
   return standaloneDisplay || iosStandalone;
 }
+
+/**
+ * iOS (incluido el iPad que se presenta como Mac). En una PWA instalada de iOS
+ * el popup no puede devolver el resultado y hay que ir por redirección; en
+ * Android la redirección vuelve en otra pestaña y pierde la credencial, así que
+ * ahí conviene el popup.
+ */
+export function isIOS() {
+  if (typeof navigator === 'undefined') return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}

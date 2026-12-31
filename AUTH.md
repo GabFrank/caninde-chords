@@ -10,7 +10,7 @@ colgado sin ningún mensaje de error.
 | Pieza | Valor | Dónde se define |
 | --- | --- | --- |
 | Proyecto Firebase | `franco-control` | `.firebaserc`, `firebase-applet-config.json` |
-| `authDomain` | `franco-control.firebaseapp.com` | `firebase-applet-config.json` |
+| `authDomain` | `franco-control.web.app` (mismo origen, desde la 3.2.2) | `firebase-applet-config.json` |
 | Orígenes de la app | `franco-control.web.app` y `franco-control.firebaseapp.com` | Firebase Hosting sirve el mismo sitio en ambos |
 | Proveedor | Google, único método de acceso | `src/firebase.ts` |
 | Scopes | `openid` + `userinfo.email` | los pide Firebase; no son sensibles y no requieren verificación de Google |
@@ -26,11 +26,13 @@ colgado sin ningún mensaje de error.
 
 `handleLogin(viaRedirect)` en `src/App.tsx` decide el método:
 
-1. **PWA instalada** (`display-mode: standalone`, detectado por `isStandalonePWA()`
-   en `src/lib/utils.ts`) → va directo por `signInWithRedirect`. En una PWA
-   instalada la ventana emergente no tiene forma de devolverle el resultado a la
-   ventana que la abrió.
-2. **Navegador normal** → `signInWithPopup`.
+1. **PWA instalada en iOS** (`isStandalonePWA() && isIOS()`, en
+   `src/lib/utils.ts`) → va directo por `signInWithRedirect`. En iOS la ventana
+   emergente no tiene forma de devolverle el resultado a la ventana que la abrió.
+2. **Navegador normal y PWA instalada en Android** → `signInWithPopup`. En
+   Android la redirección desde la app instalada vuelve en otra pestaña, donde
+   Firebase no encuentra el login en curso y descarta la credencial
+   (`app/redirect-empty`).
 3. Si el popup falla porque **nunca llegó a abrirse** (`auth/popup-blocked`,
    `auth/operation-not-supported-in-this-environment`,
    `auth/web-storage-unsupported`) → reintenta solo con redirección.
@@ -144,7 +146,7 @@ curl -s "https://identitytoolkit.googleapis.com/v1/projects?key=$KEY"
 # scopes). Si estuviera deshabilitado: OPERATION_NOT_ALLOWED.
 curl -s -X POST "https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=$KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"providerId":"google.com","continueUri":"https://franco-control.firebaseapp.com/__/auth/handler"}'
+  -d '{"providerId":"google.com","continueUri":"https://franco-control.web.app/__/auth/handler"}'
 ```
 
 Abrir en el navegador el `authUri` que devuelve la segunda llamada prueba el
@@ -152,13 +154,13 @@ lado de Google aislado de la app: si aparece el selector de cuentas, el cliente
 OAuth, el redirect URI y la pantalla de consentimiento están bien, y el problema
 está del lado de la app.
 
-## Cambiar el `authDomain` al mismo origen
+## `authDomain` en el mismo origen
 
-Poner `authDomain: "franco-control.web.app"` haría el acceso *same-origin* y lo
-volvería inmune al bloqueo de cookies de terceros. **Requiere registrar antes**
-`https://franco-control.web.app/__/auth/handler` en los *Authorized redirect
-URIs* del cliente OAuth. Hoy no está registrado: hacer el cambio sin ese paso
-rompe el acceso con `redirect_uri_mismatch`. Verificalo así antes de tocar nada:
+Desde la 3.2.2 `authDomain` es `franco-control.web.app`: el acceso es
+*same-origin* y no depende de cookies de terceros. La redirect URI
+`https://franco-control.web.app/__/auth/handler` y el origen JS
+`https://franco-control.web.app` ya están registrados en el cliente OAuth. Si
+alguna vez falta, el acceso se rompe con `redirect_uri_mismatch`; se comprueba así:
 
 ```bash
 curl -sL "https://accounts.google.com/o/oauth2/auth?response_type=id_token\
@@ -167,4 +169,4 @@ curl -sL "https://accounts.google.com/o/oauth2/auth?response_type=id_token\
 &scope=openid%20email&nonce=probe123456&state=probe" | grep -o 'redirect_uri_mismatch'
 ```
 
-Sin salida = ya está registrado y el cambio es seguro.
+Sin salida = está registrado.
